@@ -8,9 +8,10 @@ Os números só aparecem se uma API os devolver. Nada é inventado. Se uma fonte
 
 ## O que mostra
 
-- População, PIB, esperança de vida e área de superfície (Banco Mundial)
-- Capital (Banco Mundial; REST Countries se a API pública responder)
-- Línguas, moeda e bandeira **apenas** se o REST Countries as devolver
+- População, PIB, esperança de vida, inflação (preços no consumidor, anual) e área de superfície (Banco Mundial)
+- Capital (Banco Mundial; dados de país se a API pública responder)
+- Línguas, moeda e bandeira se o REST Countries responder. Essa API v3 devolve agora um erro com HTTP 200; o painel trata isso como falha e tenta [apicountries.com](https://www.apicountries.com/alpha/moz)
+- Se a fonte ao vivo falhar e este browser já tiver uma leitura anterior, o cartão mostra essa última leitura com a data. Nada é inventado.
 - Meteorologia actual em **Maputo, Beira, Nampula e Pemba** (Open-Meteo, sem chave)
 
 ## Fontes
