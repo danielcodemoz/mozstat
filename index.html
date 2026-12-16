@@ -346,11 +346,13 @@ window.I18N = {
     loading: "A carregar dados ao vivo…",
     error: "Não foi possível carregar alguns dados. Usa «Tentar outra vez» no cartão ou actualiza tudo.",
     cardFail: "Não foi possível carregar este indicador.",
+    cached: "Última leitura (a fonte ao vivo falhou)",
     pop: "População",
     capital: "Capital",
     area: "Área",
     gdp: "PIB",
     life: "Esperança de vida",
+    inflation: "Inflação (preços no consumidor, anual)",
     flag: "Bandeira",
     languages: "Línguas",
     currency: "Moeda",
@@ -371,7 +373,7 @@ window.I18N = {
     beira: "Beira",
     nampula: "Nampula",
     pemba: "Pemba",
-    sources: "<strong>Fontes</strong> (consultadas no teu browser, agora): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">Banco Mundial / World Development Indicators</a> — população, PIB, esperança de vida, área de superfície, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> — línguas, moedas, bandeira e outros campos se a API pública responder</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — meteorologia actual em Maputo, Beira, Nampula e Pemba (sem chave)</li></ul>Laboratório de Daniel Marcos, Maputo — não é um produto oficial nem de cliente.",
+    sources: "<strong>Fontes</strong> (consultadas no teu browser, agora): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">Banco Mundial / World Development Indicators</a> — população, PIB, esperança de vida, inflação, área de superfície, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> e, se essa API falhar, <a href=\"https://www.apicountries.com/alpha/moz\" rel=\"noopener\">apicountries.com</a> — línguas, moedas, bandeira</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — meteorologia actual em Maputo, Beira, Nampula e Pemba (sem chave)</li></ul>Se uma fonte falhar e já houver uma leitura anterior neste browser, o cartão mostra essa última leitura com a data — não é um número inventado. Laboratório de Daniel Marcos, Maputo — não é um produto oficial nem de cliente.",
     w0: "Céu limpo", w1: "Principalmente limpo", w2: "Parcialmente nublado", w3: "Nublado",
     w45: "Nevoeiro", w48: "Nevoeiro com geada", w51: "Chuvisco fraco", w61: "Chuva fraca",
     w63: "Chuva", w65: "Chuva forte", w71: "Neve", w80: "Aguaceiros", w95: "Trovoada"
@@ -387,11 +389,13 @@ window.I18N = {
     loading: "Loading live data…",
     error: "Some data could not be loaded. Use «Try again» on the card or refresh all.",
     cardFail: "Could not load this indicator.",
+    cached: "Last reading (the live source failed)",
     pop: "Population",
     capital: "Capital",
     area: "Area",
     gdp: "GDP",
     life: "Life expectancy",
+    inflation: "Inflation (consumer prices, annual)",
     flag: "Flag",
     languages: "Languages",
     currency: "Currency",
@@ -412,7 +416,7 @@ window.I18N = {
     beira: "Beira",
     nampula: "Nampula",
     pemba: "Pemba",
-    sources: "<strong>Sources</strong> (fetched in your browser, now): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">World Bank / World Development Indicators</a> — population, GDP, life expectancy, surface area, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> — languages, currencies, flag and other fields if the public API responds</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — current weather in Maputo, Beira, Nampula and Pemba (no API key)</li></ul>A Daniel Marcos lab in Maputo — not an official or client product.",
+    sources: "<strong>Sources</strong> (fetched in your browser, now): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">World Bank / World Development Indicators</a> — population, GDP, life expectancy, inflation, surface area, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> and, if that API fails, <a href=\"https://www.apicountries.com/alpha/moz\" rel=\"noopener\">apicountries.com</a> — languages, currencies, flag</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — current weather in Maputo, Beira, Nampula and Pemba (no API key)</li></ul>If a source fails and this browser already has an earlier reading, the card shows that last reading with its date — it is not an invented number. A Daniel Marcos lab in Maputo — not an official or client product.",
     w0: "Clear sky", w1: "Mainly clear", w2: "Partly cloudy", w3: "Overcast",
     w45: "Fog", w48: "Rime fog", w51: "Light drizzle", w61: "Light rain",
     w63: "Rain", w65: "Heavy rain", w71: "Snow", w80: "Showers", w95: "Thunderstorm"
@@ -431,6 +435,7 @@ window.I18N = {
     gdp: "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=MZ",
     life: "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=MZ",
     area: "https://data.worldbank.org/indicator/AG.SRF.TOTL.K2?locations=MZ",
+    cpi: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MZ",
     country: "https://data.worldbank.org/country/mozambique"
   };
   var RC_LINK = "https://restcountries.com/";
@@ -520,6 +525,9 @@ window.I18N = {
     return fetch(url, opts).then(function (r) {
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
+    }).then(function (j) {
+      if (j && j.success === false && !Array.isArray(j)) throw new Error("api rejected");
+      return j;
     }).finally(function () { clearTimeout(timer); });
   }
   function corsFallbacks(url) {
@@ -541,14 +549,38 @@ window.I18N = {
     life: { loading: true, data: null, error: false },
     area: { loading: true, data: null, error: false },
     capital: { loading: true, data: null, error: false },
-    rc: { loading: true, data: null, error: false }
+    rc: { loading: true, data: null, error: false },
+    cpi: { loading: true, data: null, error: false }
   };
+  var CACHE_KEY = "mozstat-cache-v1";
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function remember(id, data) {
+    if (data == null) return;
+    var all = readCache();
+    all[id] = { data: data, at: new Date().toISOString() };
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(all)); } catch (e) {}
+  }
   CITIES.forEach(function (c) {
     slots["wx-" + c.id] = { loading: true, data: null, error: false };
   });
 
   function setSlot(id, patch) {
-    slots[id] = Object.assign({}, slots[id], patch);
+    var next = Object.assign({}, slots[id], patch);
+    next.fromCache = false;
+    next.staleAt = null;
+    if (patch.data && !patch.error) remember(id, patch.data);
+    if (patch.error) {
+      var cached = readCache()[id];
+      if (cached && cached.data != null) {
+        next.data = cached.data;
+        next.error = false;
+        next.fromCache = true;
+        next.staleAt = cached.at;
+      }
+    }
+    slots[id] = next;
   }
 
   function sourceLink(href, label) {
@@ -579,6 +611,15 @@ window.I18N = {
       meta.push("<time datetime=\"" + esc(opts.time) + "\">" + esc(t("updated") + " " + label) + "</time>");
     }
     if (opts.extra) meta.push("<span>" + opts.extra + "</span>");
+    var cacheSlot = opts.cacheSlot || (opts.retryId && slots[opts.retryId]);
+    if (cacheSlot && cacheSlot.fromCache) {
+      var when = cacheSlot.staleAt || "";
+      try {
+        when = new Date(cacheSlot.staleAt).toLocaleString(locale(), { timeZone: "Africa/Maputo", dateStyle: "medium", timeStyle: "short" });
+      } catch (e) {}
+      meta.push("<span>" + esc(t("cached")) + " · " + esc(when) + "</span>");
+      if (opts.retryId) meta.push(retryBtn(opts.retryId));
+    }
     return '<article class="kpi">' +
       '<p class="kpi-label">' + esc(opts.label) + "</p>" +
       '<p class="kpi-value' + (opts.small ? " small" : "") + '">' + opts.valueHtml + "</p>" +
@@ -686,6 +727,15 @@ window.I18N = {
       time: life && (life.updated || life.date),
       timeLabel: life && (life.date || life.updated)
     });
+    var cpi = slots.cpi.data;
+    var cpiV = cpi ? esc(num(cpi.value, 1) + " %") : null;
+    country += kpiCard({
+      loading: slots.cpi.loading, error: slots.cpi.error, retryId: "cpi",
+      label: t("inflation"), valueHtml: cpiV,
+      sourceHtml: sourceLink(WB_LINK.cpi, t("sourceWB")),
+      time: cpi && (cpi.updated || cpi.date),
+      timeLabel: cpi && (cpi.date || cpi.updated)
+    });
     if (slots.rc.loading || langs || slots.rc.error) {
       country += kpiCard({
         loading: slots.rc.loading, error: slots.rc.error && !langs, retryId: "rc",
@@ -779,7 +829,8 @@ window.I18N = {
     setSlot("rc", { loading: true, error: false, data: null });
     render();
     var urls = corsFallbacks("https://restcountries.com/v3.1/alpha/MOZ").concat(
-      corsFallbacks("https://restcountries.com/v3.1/name/mozambique?fullText=true")
+      corsFallbacks("https://restcountries.com/v3.1/name/mozambique?fullText=true"),
+      ["https://www.apicountries.com/alpha/moz"]
     );
     return fetchJsonFirst(urls).then(function (j) {
       var row = parseRc(j);
@@ -810,6 +861,7 @@ window.I18N = {
     loadWb("SP.POP.TOTL", "pop");
     loadWb("NY.GDP.MKTP.CD", "gdp");
     loadWb("SP.DYN.LE00.IN", "life");
+    loadWb("FP.CPI.TOTL.ZG", "cpi");
     loadWb("AG.SRF.TOTL.K2", "area");
     loadCapital();
     loadRc();
@@ -820,6 +872,7 @@ window.I18N = {
     if (id === "pop") return loadWb("SP.POP.TOTL", "pop");
     if (id === "gdp") return loadWb("NY.GDP.MKTP.CD", "gdp");
     if (id === "life") return loadWb("SP.DYN.LE00.IN", "life");
+    if (id === "cpi") return loadWb("FP.CPI.TOTL.ZG", "cpi");
     if (id === "area") return Promise.all([loadWb("AG.SRF.TOTL.K2", "area"), loadRc()]);
     if (id === "capital") return Promise.all([loadCapital(), loadRc()]);
     if (id === "rc") return loadRc();
