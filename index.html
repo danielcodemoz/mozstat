@@ -261,6 +261,20 @@ button:focus-visible, a:focus-visible {
  @media(max-width: 480px){ .grid { grid-template-columns: 1fr; } #reload {width:100%} }
  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>
+.lab-tools{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.8rem 1rem;margin:1rem 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,var(--card,var(--panel)));font-variant-numeric:tabular-nums}
+.lab-tools>*{min-width:0;max-width:100%}
+.lab-tools :is(button,select,input){background:var(--card,var(--panel));border:1px solid color-mix(in srgb,currentColor 21%,transparent);color:var(--text);min-height:40px;padding:.5rem .75rem;border-radius:10px;font:inherit;font-size:.88rem}
+.lab-tools button{cursor:pointer;font-weight:600}
+.lab-tools button:is(:hover,[aria-pressed=true]){color:var(--accent);border-color:currentColor;background:var(--accent-dim)}
+.lab-tools small{color:var(--muted)}
+.lab-tools strong{margin-right:auto}
+main :is(input,select,button,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main :is(.panel,.card){min-width:0}
+@media(max-width:520px){.lab-tools{padding:.65rem;gap:.5rem}.lab-tools strong{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){main *,main *:before{transition:none!important}}
+.grid[hidden],.grid .kpi[hidden]{display:none!important}.grid .kpi[data-state=failed]{border-left:3px solid #db5867}.grid .kpi[data-state=cached]{border-left:3px solid #c38826}
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -280,6 +294,10 @@ button:focus-visible, a:focus-visible {
     <p class="lead" data-i18n="lead"></p>
     <div class="toolbar">
       <button type="button" class="btn btn-accent" id="reload" data-i18n="reload">Actualizar dados</button>
+    </div>
+    <div class="lab-tools source-filter">
+      <strong id="visible-data" role="status"></strong>
+      <select id="availability" aria-label="Disponibilidade / Availability"></select>
     </div>
     <div id="banners" role="status" aria-live="polite"></div>
     <h2 data-i18n="secCountry">País</h2>
@@ -612,7 +630,7 @@ window.I18N = {
     var failed = opts.error || (!loading && (opts.valueHtml == null || opts.valueHtml === ""));
     if (loading) return kpiSkeleton();
     if (failed) {
-      return '<article class="kpi">' +
+      return '<article class="kpi" data-state="failed">' +
         '<p class="kpi-label">' + esc(opts.label) + "</p>" +
         '<p class="kpi-value muted">—</p>' +
         '<p class="kpi-meta danger">' + esc(t("cardFail")) + "</p>" +
@@ -635,14 +653,35 @@ window.I18N = {
       meta.push("<span>" + esc(t("cached")) + " · " + esc(when) + "</span>");
       if (opts.retryId) meta.push(retryBtn(opts.retryId));
     }
-    return '<article class="kpi">' +
+    return '<article class="kpi" data-state="' + (cacheSlot && cacheSlot.fromCache ? 'cached' : 'live') + '">' +
       '<p class="kpi-label">' + esc(opts.label) + "</p>" +
       '<p class="kpi-value' + (opts.small ? " small" : "") + '">' + opts.valueHtml + "</p>" +
       (meta.length ? '<p class="kpi-meta">' + meta.join("") + "</p>" : "") +
       "</article>";
   }
 
+  var availability = document.getElementById("availability");
+  function filterData() {
+    var en = dmGetLang() === "en";
+    var visible = 0;
+    var cards = document.querySelectorAll(".grid article.kpi");
+    cards.forEach(function (item) {
+      item.hidden = !!availability.value && availability.value !== (item.dataset.state || "waiting");
+      if (!item.hidden) visible++;
+    });
+    ["grid-country", "grid-weather"].forEach(function (id) {
+      var grid = document.getElementById(id);
+      grid.previousElementSibling.hidden = grid.hidden = !grid.querySelector("article:not([hidden])");
+    });
+    document.getElementById("visible-data").textContent = visible + (en ? " of " : " de ") + cards.length + (en ? " indicators" : " indicadores");
+  }
+  availability.onchange = filterData;
   function render() {
+    var en = dmGetLang() === "en";
+    var selected = availability.value;
+    var labels = en ? ["All indicators","Live","Cached","Unavailable","Loading"] : ["Todos os indicadores","Ao vivo","Em cache","Indisponíveis","A carregar"];
+    availability.replaceChildren(...["","live","cached","failed","waiting"].map((id,i) => new Option(labels[i],id)));
+    availability.value = selected;
     var banners = document.getElementById("banners");
     var ids = Object.keys(slots);
     var loadingN = ids.filter(function (k) { return slots[k].loading; }).length;
@@ -808,6 +847,7 @@ window.I18N = {
       });
     });
     document.getElementById("grid-weather").innerHTML = wxHtml;
+    filterData();
   }
 
   function loadWb(code, slotId) {
