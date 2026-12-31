@@ -18,7 +18,7 @@
 })();
   </script>
   <title>MozStat · Daniel Marcos Labs</title>
-  <meta name="description" content="Indicadores ao vivo de Moçambique (World Bank, REST Countries, Open-Meteo). Um laboratório de Daniel Marcos." />
+  <meta name="description" content="Indicadores ao vivo de Moçambique (World Bank, Portal do Governo, Open-Meteo). Um laboratório de Daniel Marcos." />
   <style>
 :root {
   --bg: #F7F8FA;
@@ -282,6 +282,50 @@ article.kpi{border-radius:16px;position:relative;box-shadow:0 5px 18px #123c460b
 @media(pointer:coarse){button:not(.cell){min-height:40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a,input{transition:none!important}}
 </style>
+<style>
+main #banners{font-size:.9rem;color:var(--muted);min-height:1.5em;margin-bottom:1rem}
+main .source-filter{background:var(--card);margin-bottom:.6rem}
+main .grid .kpi{border:1px solid var(--line);box-shadow:none;border-radius:10px;min-height:8.6rem}
+main .grid .kpi[data-state=failed]{border-left:4px solid var(--danger)}
+main .grid .kpi[data-state=cached]{border-left:4px solid #ce8c29}
+main #grid-country .kpi:first-child,main #grid-weather .kpi{background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+main .kpi-value{font-size:clamp(1.38rem,2.25vw,1.96rem);letter-spacing:-.04em}
+main .flag{width:auto;height:50px;border-radius:3px}
+@media(min-width:800px){main #grid-country{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:580px){main #reload{order:2}main #visible-data{flex-basis:100%}}
+</style>
+<style>
+/* Compact workspace, with the main controls above the fold. */
+html[data-theme="light"]{--accent:#086c66;--muted:#4b5e70;--line:#d8e0e8}
+html[data-theme="dark"]{--muted:#b3c3d6;--line:#354255}
+body{font-variant-numeric:tabular-nums}
+body main h1{font-size:clamp(1.78rem,3.6vw,2.95rem);line-height:1.1;letter-spacing:-.044em;margin:0 0 .45rem;text-wrap:balance;color:var(--text)}
+body main .lead{font-size:1rem;line-height:1.52;max-width:70ch;margin-bottom:1.2rem}
+body header{padding-block:.75rem}
+body main :is(input,select,textarea){accent-color:var(--accent)}
+body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body main .lab-tools{border-radius:10px;padding:.65rem .85rem;gap:.6rem}
+main button:not(:disabled),summary{cursor:pointer}
+main button:disabled{cursor:default}
+main :is(.card,.panel){box-shadow:0 2px 5px #0a20350a;overflow-wrap:anywhere}
+@media(max-width:600px){
+ body main .lead{font-size:.94rem}
+ body main :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ body main .lab-tools{align-items:stretch}
+ body main .lab-tools :is(input:not([type=checkbox]),select){flex:1 1 9rem}
+ body main .lab-tools button,body main .btn{min-height:42px}
+ .header-right>.muted{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
+button#reload::before{content:"";display:inline-block;vertical-align:-.16em;margin-right:.45em;width:1.1em;height:1.1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010a8%208%200%201%200-1%207M20%204v6h-6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+
+
+
+
+
+
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -299,10 +343,9 @@ article.kpi{border-radius:16px;position:relative;box-shadow:0 5px 18px #123c460b
   <main>
     <h1 data-i18n="title">MozStat</h1>
     <p class="lead" data-i18n="lead"></p>
-    <div class="toolbar">
-      <button type="button" class="btn btn-accent" id="reload" data-i18n="reload">Actualizar dados</button>
-    </div>
     <div class="lab-tools source-filter">
+      <button type="button" class="btn btn-accent" id="reload" data-i18n="reload">Actualizar dados</button>
+
       <strong id="visible-data" role="status"></strong>
       <select id="availability" aria-label="Disponibilidade / Availability"></select>
     </div>
@@ -380,7 +423,7 @@ window.I18N = {
     code: "Código",
     labnote: "Laboratório, não um produto de produção.",
     title: "MozStat",
-    lead: "Indicadores ao vivo de Moçambique. Números só aparecem se a API os devolver — nada é inventado. Meteorologia em Maputo, Beira, Nampula e Pemba.",
+    lead: "Moçambique em números. Indicadores nacionais e tempo actual em quatro cidades.",
     reload: "Actualizar tudo",
     retry: "Tentar outra vez",
     loading: "A carregar dados ao vivo…",
@@ -394,10 +437,10 @@ window.I18N = {
     life: "Esperança de vida",
     inflation: "Inflação (preços no consumidor, anual)",
     flag: "Bandeira",
-    languages: "Línguas",
+    languages: "Língua oficial",
     currency: "Moeda",
     sourceWB: "Banco Mundial",
-    sourceRC: "REST Countries",
+    sourceRC: "Portal do Governo",
     sourceOM: "Open-Meteo",
     humidity: "Humidade",
     wind: "Vento",
@@ -413,7 +456,7 @@ window.I18N = {
     beira: "Beira",
     nampula: "Nampula",
     pemba: "Pemba",
-    sources: "<strong>Fontes</strong> (consultadas no teu browser, agora): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">Banco Mundial / World Development Indicators</a> — população, PIB, esperança de vida, inflação, área de superfície, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> e, se essa API falhar, <a href=\"https://www.apicountries.com/alpha/moz\" rel=\"noopener\">apicountries.com</a> — línguas, moedas, bandeira</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — meteorologia actual em Maputo, Beira, Nampula e Pemba (sem chave)</li></ul>Se uma fonte falhar e já houver uma leitura anterior neste browser, o cartão mostra essa última leitura com a data — não é um número inventado. Laboratório de Daniel Marcos, Maputo — não é um produto oficial nem de cliente.",
+    sources: "<strong>Fontes</strong> · Banco Mundial · Indicadores anuais e capital. Open-Meteo · Tempo local. Portal do Governo · Língua oficial, moeda e capital de referência. As leituras em cache mostram a hora da última consulta.",
     w0: "Céu limpo", w1: "Principalmente limpo", w2: "Parcialmente nublado", w3: "Nublado",
     w45: "Nevoeiro", w48: "Nevoeiro com geada", w51: "Chuvisco fraco", w61: "Chuva fraca",
     w63: "Chuva", w65: "Chuva forte", w71: "Neve", w80: "Aguaceiros", w95: "Trovoada"
@@ -423,7 +466,7 @@ window.I18N = {
     code: "Code",
     labnote: "This is a lab, not a production product.",
     title: "MozStat",
-    lead: "Live Mozambique indicators. Numbers appear only when an API returns them — nothing is invented. Weather for Maputo, Beira, Nampula and Pemba.",
+    lead: "Mozambique in numbers. National indicators and current weather in four cities.",
     reload: "Refresh all",
     retry: "Try again",
     loading: "Loading live data…",
@@ -437,10 +480,10 @@ window.I18N = {
     life: "Life expectancy",
     inflation: "Inflation (consumer prices, annual)",
     flag: "Flag",
-    languages: "Languages",
+    languages: "Official language",
     currency: "Currency",
     sourceWB: "World Bank",
-    sourceRC: "REST Countries",
+    sourceRC: "Portal do Governo",
     sourceOM: "Open-Meteo",
     humidity: "Humidity",
     wind: "Wind",
@@ -456,7 +499,7 @@ window.I18N = {
     beira: "Beira",
     nampula: "Nampula",
     pemba: "Pemba",
-    sources: "<strong>Sources</strong> (fetched in your browser, now): <ul><li><a href=\"https://data.worldbank.org/country/mozambique\" rel=\"noopener\">World Bank / World Development Indicators</a> — population, GDP, life expectancy, inflation, surface area, capital</li><li><a href=\"https://restcountries.com/\" rel=\"noopener\">REST Countries</a> and, if that API fails, <a href=\"https://www.apicountries.com/alpha/moz\" rel=\"noopener\">apicountries.com</a> — languages, currencies, flag</li><li><a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo</a> — current weather in Maputo, Beira, Nampula and Pemba (no API key)</li></ul>If a source fails and this browser already has an earlier reading, the card shows that last reading with its date — it is not an invented number. A Daniel Marcos lab in Maputo — not an official or client product.",
+    sources: "<strong>Sources</strong> · World Bank · Annual indicators and capital. Open-Meteo · Local weather. Government portal · Official language, currency and reference capital. Cached readings show the time of the last successful update.",
     w0: "Clear sky", w1: "Mainly clear", w2: "Partly cloudy", w3: "Overcast",
     w45: "Fog", w48: "Rime fog", w51: "Light drizzle", w61: "Light rain",
     w63: "Rain", w65: "Heavy rain", w71: "Snow", w80: "Showers", w95: "Thunderstorm"
@@ -478,7 +521,7 @@ window.I18N = {
     cpi: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MZ",
     country: "https://data.worldbank.org/country/mozambique"
   };
-  var RC_LINK = "https://restcountries.com/";
+  var reference = "https://portaldogoverno.gov.mz/informacao-geral/";
   var OM_LINK = "https://open-meteo.com/";
 
   function t(k) {
@@ -515,48 +558,6 @@ window.I18N = {
     }
     return null;
   }
-  function parseRc(j) {
-    if (!j) throw new Error("rc empty");
-    if (j.success === false) throw new Error("rc deprecated");
-    if (j.errors && j.data == null && !j.cca3 && !j.alpha3Code) throw new Error("rc deprecated");
-    var row = Array.isArray(j) ? j[0] : (j.data && j.data.objects && j.data.objects[0]) || j;
-    if (!row || typeof row !== "object") throw new Error("rc shape");
-    var name = row.name;
-    var hasName = typeof name === "string" ? name : (name && (name.common || name.official));
-    if (!hasName && !row.cca3 && !row.alpha3Code) throw new Error("rc shape");
-    return row;
-  }
-  function normalizeRc(row) {
-    if (!row) return null;
-    var langs = {};
-    if (row.languages && !Array.isArray(row.languages)) langs = row.languages;
-    else if (Array.isArray(row.languages)) {
-      row.languages.forEach(function (l) {
-        if (!l) return;
-        if (typeof l === "string") langs[l] = l;
-        else langs[l.iso639_2 || l.iso639_1 || l.name] = l.name || l.nativeName || "";
-      });
-    }
-    var curs = {};
-    if (row.currencies && !Array.isArray(row.currencies)) curs = row.currencies;
-    else if (Array.isArray(row.currencies)) {
-      row.currencies.forEach(function (c) {
-        if (!c) return;
-        curs[c.code || c.name] = { name: c.name, symbol: c.symbol };
-      });
-    }
-    var capital = row.capital;
-    if (typeof capital === "string") capital = [capital];
-    if (!Array.isArray(capital)) capital = [];
-    var flags = row.flags || {};
-    return {
-      capital: capital,
-      area: row.area,
-      languages: langs,
-      currencies: curs,
-      flags: flags
-    };
-  }
   function fetchJson(url, timeoutMs) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
@@ -570,26 +571,13 @@ window.I18N = {
       return j;
     }).finally(function () { clearTimeout(timer); });
   }
-  function corsFallbacks(url) {
-    return [
-      url,
-      "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-      "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)
-    ];
-  }
-  function fetchJsonFirst(urls) {
-    return urls.reduce(function (p, u) {
-      return p.catch(function () { return fetchJson(u); });
-    }, Promise.reject(new Error("start")));
-  }
-
   var slots = {
     pop: { loading: true, data: null, error: false },
     gdp: { loading: true, data: null, error: false },
     life: { loading: true, data: null, error: false },
     area: { loading: true, data: null, error: false },
     capital: { loading: true, data: null, error: false },
-    rc: { loading: true, data: null, error: false },
+
     cpi: { loading: true, data: null, error: false }
   };
   var CACHE_KEY = "mozstat-cache-v1";
@@ -660,7 +648,7 @@ window.I18N = {
       meta.push("<span>" + esc(t("cached")) + " · " + esc(when) + "</span>");
       if (opts.retryId) meta.push(retryBtn(opts.retryId));
     }
-    return '<article class="kpi" data-state="' + (cacheSlot && cacheSlot.fromCache ? 'cached' : 'live') + '">' +
+    return '<article class="kpi" data-state="' + (opts.reference ? 'reference' : cacheSlot && cacheSlot.fromCache ? 'cached' : 'live') + '">' +
       '<p class="kpi-label">' + esc(opts.label) + "</p>" +
       '<p class="kpi-value' + (opts.small ? " small" : "") + '">' + opts.valueHtml + "</p>" +
       (meta.length ? '<p class="kpi-meta">' + meta.join("") + "</p>" : "") +
@@ -680,28 +668,27 @@ window.I18N = {
       var grid = document.getElementById(id);
       grid.previousElementSibling.hidden = grid.hidden = !grid.querySelector("article:not([hidden])");
     });
-    document.getElementById("visible-data").textContent = visible + (en ? " of " : " de ") + cards.length + (en ? " indicators" : " indicadores");
+    const tally = {live:0, cached:0, failed:0, waiting:0, reference:0};
+    cards.forEach(item => tally[item.dataset.state || 'waiting']++);
+    const available = tally.live + tally.cached + tally.reference;
+    document.getElementById("visible-data").textContent = availability.value
+      ? (en ? "Showing " : "A mostrar ") + visible + (en ? " of " : " de ") + cards.length
+      : available + (en ? " of " : " de ") + cards.length + (en ? " available" : " disponíveis");
+    const words = en ? ['updated','cached','unavailable','loading','reference'] :
+      ['actualizados','em cache','indisponíveis','a carregar','de referência'];
+    const summary = Object.values(tally).map((n,i)=> n ? n+" "+words[i] : "").filter(Boolean);
+    document.getElementById("banners").textContent = !visible
+      ? (en ? 'No indicators in this filter.' : 'Nenhum indicador neste filtro.')
+      : summary.join("  ·  ");
+    document.getElementById("reload").disabled = Object.values(slots).some(s=>s.loading);
   }
   availability.onchange = filterData;
   function render() {
     var en = dmGetLang() === "en";
     var selected = availability.value;
-    var labels = en ? ["All indicators","Live","Cached","Unavailable","Loading"] : ["Todos os indicadores","Ao vivo","Em cache","Indisponíveis","A carregar"];
-    availability.replaceChildren(...["","live","cached","failed","waiting"].map((id,i) => new Option(labels[i],id)));
+    var labels = en ? ["All indicators","Live","Cached","Unavailable","Loading","Reference"] : ["Todos os indicadores","Ao vivo","Em cache","Indisponíveis","A carregar","Referência"];
+    availability.replaceChildren(...["","live","cached","failed","waiting","reference"].map((id,i) => new Option(labels[i],id)));
     availability.value = selected;
-    var banners = document.getElementById("banners");
-    var ids = Object.keys(slots);
-    var loadingN = ids.filter(function (k) { return slots[k].loading; }).length;
-    var errN = ids.filter(function (k) { return slots[k].error; }).length;
-    var okN = ids.filter(function (k) { return !slots[k].loading && !slots[k].error && !slots[k].fromCache && slots[k].data; }).length;
-    var staleN = ids.filter(function(k){return slots[k].fromCache;}).length;
-    document.getElementById("reload").disabled = loadingN > 0;
-    if (loadingN) banners.innerHTML = '<div class="banner">' + esc(t("loading")) + "</div>";
-    else if (errN && !okN) banners.innerHTML = '<div class="banner err">' + esc(t("error")) + "</div>";
-    else if (errN) banners.innerHTML = '<div class="banner err">' + esc(t("error")) + "</div>";
-    else banners.innerHTML = '<div class="banner">' + esc((dmGetLang() === "en" ? "Live sources: " : "Fontes ao vivo: ") + okN + (dmGetLang() === "en" ? " · Cached: " : " · Em cache: ") + staleN) + "</div>";
-
-    var rc = slots.rc.data;
     var pop = slots.pop.data;
     var gdp = slots.gdp.data;
     var life = slots.life.data;
@@ -713,40 +700,11 @@ window.I18N = {
     if (gdp) gdpV = esc(num(gdp.value / 1e9, 1) + " " + t("billion") + " " + t("usd"));
     var lifeV = life ? esc(num(life.value, 1) + " " + t("years")) : null;
 
-    var cap = null;
-    if (rc && rc.capital && rc.capital[0]) cap = esc(rc.capital[0]);
-    else if (capitalWb) cap = esc(capitalWb);
-
-    var areaV = null;
-    var areaSrc = null;
-    var areaTime = null;
-    var areaTimeLabel = null;
-    if (rc && rc.area != null && isFinite(Number(rc.area))) {
-      areaV = esc(num(Number(rc.area)) + " " + t("km2"));
-      areaSrc = sourceLink(RC_LINK, t("sourceRC"));
-    } else if (areaWb) {
-      areaV = esc(num(areaWb.value) + " " + t("km2"));
-      areaSrc = sourceLink(WB_LINK.area, t("sourceWB"));
-      areaTime = areaWb.updated || areaWb.date;
-      areaTimeLabel = areaWb.date || areaWb.updated;
-    }
-
-    var langs = null;
-    if (rc && rc.languages && Object.keys(rc.languages).length) {
-      langs = esc(Object.values(rc.languages).filter(Boolean).join(", "));
-    }
-    var cur = null;
-    if (rc && rc.currencies && Object.keys(rc.currencies).length) {
-      cur = esc(Object.keys(rc.currencies).map(function (c) {
-        var x = rc.currencies[c];
-        return (x && x.symbol ? x.symbol + " " : "") + ((x && x.name) || c) + " (" + c + ")";
-      }).join(", "));
-    }
-    var flagHtml = null;
-    if (rc && rc.flags && (rc.flags.svg || rc.flags.png)) {
-      flagHtml = '<img class="flag" alt="' + esc(t("flag")) + '" src="' + esc(rc.flags.svg || rc.flags.png) + '" />';
-    }
-
+    const official = sourceLink(reference,en ? "Government portal" : "Portal do Governo");
+    const cap = capitalWb ? esc(capitalWb) : "Maputo";
+    const areaV = areaWb ? esc(num(areaWb.value) + " " + t("km2")) : null;
+    const langs = en ? "Portuguese" : "Português";
+    const flagHtml = '<img class="flag" alt="'+esc(t("flag"))+'" src="./mz.svg" />';
     var country = "";
     country += kpiCard({
       loading: slots.pop.loading, error: slots.pop.error, retryId: "pop",
@@ -755,29 +713,11 @@ window.I18N = {
       time: pop && (pop.updated || pop.date),
       timeLabel: pop && (pop.date || pop.updated)
     });
-    var capLoading = !cap && (slots.rc.loading || slots.capital.loading);
-    var capFromRc = rc && rc.capital && rc.capital[0];
-    country += kpiCard({
-      loading: capLoading,
-      error: !cap && !slots.rc.loading && !slots.capital.loading,
-      retryId: "capital",
-      cacheSlot: capFromRc ? slots.rc : slots.capital,
-      label: t("capital"),
-      valueHtml: cap,
-      sourceHtml: capFromRc ? sourceLink(RC_LINK, t("sourceRC")) : sourceLink(WB_LINK.country, t("sourceWB"))
-    });
-    var areaLoading = !areaV && (slots.rc.loading || slots.area.loading);
-    country += kpiCard({
-      loading: areaLoading,
-      error: !areaV && !slots.rc.loading && !slots.area.loading,
-      retryId: "area",
-      cacheSlot: rc && rc.area != null && isFinite(Number(rc.area)) ? slots.rc : slots.area,
-      label: t("area"),
-      valueHtml: areaV,
-      sourceHtml: areaSrc,
-      time: areaTime,
-      timeLabel: areaTimeLabel
-    });
+    country += kpiCard({ label:t("capital"), valueHtml:cap, retryId:"capital",
+      reference:!capitalWb, sourceHtml:capitalWb ? sourceLink(WB_LINK.country,t("sourceWB")) : official });
+    country += kpiCard({ label:t("area"), valueHtml:areaV, loading:slots.area.loading,
+      error:slots.area.error, retryId:"area", sourceHtml:sourceLink(WB_LINK.area,t("sourceWB")),
+      time:areaWb && areaWb.date });
     country += kpiCard({
       loading: slots.gdp.loading, error: slots.gdp.error, retryId: "gdp",
       label: t("gdp"), valueHtml: gdpV,
@@ -801,27 +741,10 @@ window.I18N = {
       time: cpi && (cpi.updated || cpi.date),
       timeLabel: cpi && (cpi.date || cpi.updated)
     });
-    if (slots.rc.loading || langs || slots.rc.error) {
-      country += kpiCard({
-        loading: slots.rc.loading, error: slots.rc.error && !langs, retryId: "rc",
-        label: t("languages"), valueHtml: langs, small: true,
-        sourceHtml: sourceLink(RC_LINK, t("sourceRC"))
-      });
-    }
-    if (slots.rc.loading || cur || slots.rc.error) {
-      country += kpiCard({
-        loading: slots.rc.loading, error: slots.rc.error && !cur, retryId: "rc",
-        label: t("currency"), valueHtml: cur, small: true,
-        sourceHtml: sourceLink(RC_LINK, t("sourceRC"))
-      });
-    }
-    if (slots.rc.loading || flagHtml || slots.rc.error) {
-      country += kpiCard({
-        loading: slots.rc.loading, error: slots.rc.error && !flagHtml, retryId: "rc",
-        label: t("flag"), valueHtml: flagHtml,
-        sourceHtml: sourceLink(RC_LINK, t("sourceRC"))
-      });
-    }
+    country += kpiCard({label:t("languages"),valueHtml:langs,sourceHtml:official,reference:true});
+    country += kpiCard({label:t("currency"),valueHtml:"Metical (MZN)",sourceHtml:official,reference:true});
+    country += kpiCard({label:t("flag"),valueHtml:flagHtml,reference:true,
+      sourceHtml:sourceLink("https://github.com/lipis/flag-icons/blob/main/flags/4x3/mz.svg","flag-icons")});
     document.getElementById("grid-country").innerHTML = country;
 
     var wxHtml = "";
@@ -839,7 +762,7 @@ window.I18N = {
         if (curw.time) {
           time = curw.time;
           try {
-            timeLabel = new Date(curw.time).toLocaleString(locale(), { timeZone: "Africa/Maputo", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" });
+            timeLabel = new Date(/(Z|[+-]\d\d:\d\d)$/.test(curw.time) ? curw.time : curw.time + "+02:00").toLocaleString(locale(), { timeZone: "Africa/Maputo", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" });
           } catch (e) { timeLabel = curw.time; }
         }
       }
@@ -881,30 +804,13 @@ window.I18N = {
   function loadCapital() {
     setSlot("capital", { loading: true, error: false, data: null });
     render();
-    return fetchJsonFirst(corsFallbacks("https://api.worldbank.org/v2/country/MOZ?format=json")).then(function (j) {
+    return fetchJson("https://api.worldbank.org/v2/country/MOZ?format=json", 6000).then(function (j) {
       var row = Array.isArray(j) ? j[1] && j[1][0] : null;
       var cap = row && row.capitalCity;
       if (!cap) throw new Error("no capital");
       setSlot("capital", { loading: false, error: false, data: cap });
     }).catch(function () {
       setSlot("capital", { loading: false, error: true, data: null });
-    }).then(render);
-  }
-
-  function loadRc() {
-    setSlot("rc", { loading: true, error: false, data: null });
-    render();
-    var urls = corsFallbacks("https://restcountries.com/v3.1/alpha/MOZ").concat(
-      corsFallbacks("https://restcountries.com/v3.1/name/mozambique?fullText=true"),
-      ["https://www.apicountries.com/alpha/moz"]
-    );
-    return fetchJsonFirst(urls).then(function (j) {
-      var row = parseRc(j);
-      var norm = normalizeRc(row);
-      if (!norm) throw new Error("rc empty");
-      setSlot("rc", { loading: false, error: false, data: norm });
-    }).catch(function () {
-      setSlot("rc", { loading: false, error: true, data: null });
     }).then(render);
   }
 
@@ -930,7 +836,7 @@ window.I18N = {
     loadWb("FP.CPI.TOTL.ZG", "cpi");
     loadWb("AG.SRF.TOTL.K2", "area");
     loadCapital();
-    loadRc();
+
     CITIES.forEach(loadWx);
   }
 
@@ -939,9 +845,8 @@ window.I18N = {
     if (id === "gdp") return loadWb("NY.GDP.MKTP.CD", "gdp");
     if (id === "life") return loadWb("SP.DYN.LE00.IN", "life");
     if (id === "cpi") return loadWb("FP.CPI.TOTL.ZG", "cpi");
-    if (id === "area") return Promise.all([loadWb("AG.SRF.TOTL.K2", "area"), loadRc()]);
-    if (id === "capital") return Promise.all([loadCapital(), loadRc()]);
-    if (id === "rc") return loadRc();
+    if (id === "area") return loadWb("AG.SRF.TOTL.K2", "area");
+    if (id === "capital") return loadCapital();
     if (id.indexOf("wx-") === 0) {
       var cityId = id.slice(3);
       var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
